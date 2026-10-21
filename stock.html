@@ -139,7 +139,7 @@
 const RAW_DATA = 'https://raw.githubusercontent.com/homjanon/xiaoxu-fear/main/output/stock_cards.json';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const DATA_URL = new URLSearchParams(location.search).get('data') || (LOCAL ? 'output/stock_cards.json' : RAW_DATA);
-let DOC = null, CUR = null;
+let DOC = null, CUR = null, DOC_SRC = '';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('zh-CN', {minimumFractionDigits:0, maximumFractionDigits:d});
@@ -394,15 +394,38 @@ function paint(){
 }
 
 async function loadDoc(){
-  /* 本地预览读同目录产物；放进 nav 仓时直接走 GitHub 三级加速。
-     顺序固定为 代理 → 直连 → jsdelivr —— jsdelivr 有 12h 缓存，只能兜底，不得提前。 */
-  const cdn = u => ['https://proxy.hellohopo.dpdns.org/?url=' + encodeURIComponent(u), u,
-                   'https://cdn.jsdelivr.net/gh/homjanon/xiaoxu-fear@main/output/stock_cards.json'];
-  const urls = LOCAL ? [DATA_URL, ...cdn(RAW_DATA)] : cdn(RAW_DATA);
+  /* 本地预览读同目录产物；线上四级兜底，顺序与 xiaoxu-fear「实盘模拟」区块一致：
+       ① 自建 CF 代理（proxy.hellohopo.dpdns.org，no-store）
+       ② 直连 raw.githubusercontent
+       ③ GitHub Contents API（api.github.com，边缘缓存仅 60s；CORS *）
+       ④ jsDelivr（12h 缓存 —— 只能最后兜底，绝不提前）
+     每级都带 `_=<ts>` 时间戳参数，绕开任何中间层缓存。 */
+  const ts = Date.now();
+  const API = 'https://api.github.com/repos/homjanon/xiaoxu-fear/contents/output/stock_cards.json?ref=main';
+  const b64json = async r => {
+    const j = await r.json();
+    if(!j || !j.content) throw new Error('API 无 content');
+    const bin = atob(String(j.content).replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  };
+  const chain = [
+    {u:'https://proxy.hellohopo.dpdns.org/?url=' + encodeURIComponent(RAW_DATA) + '&_=' + ts, src:'CF代理'},
+    {u:RAW_DATA + '?_=' + ts, src:'直连'},
+    {u:API + '&_=' + ts, src:'GitHub API', api:true},
+    {u:'https://cdn.jsdelivr.net/gh/homjanon/xiaoxu-fear@main/output/stock_cards.json?_=' + ts, src:'jsDelivr'}
+  ];
+  const list = LOCAL ? [{u:DATA_URL, src:'本地'}, ...chain] : chain;
   let last = new Error('无可用数据地址');
-  for(const u of urls){
-    try{ const r = await fetch(u, {cache:'no-store'}); if(r.ok) return await r.json(); last = new Error('HTTP ' + r.status); }
-    catch(e){ last = e; }
+  for(const it of list){
+    try{
+      const r = await fetch(it.u, {cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const doc = it.api ? await b64json(r) : await r.json();
+      DOC_SRC = it.src;
+      return doc;
+    }catch(e){ last = e; }
   }
   throw last;
 }
@@ -418,7 +441,8 @@ async function boot(){
   if(want) CUR = want;
   const idx = DOC.index || {};
   document.getElementById('stamp').innerHTML =
-    `生成 <b>${esc((DOC.generated_at || '').slice(5, 16).replace('T', ' '))}</b>`;
+    `生成 <b>${esc((DOC.generated_at || '').slice(5, 16).replace('T', ' '))}</b>` +
+    (DOC_SRC ? `　<span class="flat">源 ${esc(DOC_SRC)}</span>` : '');
   if(idx.close != null){
     document.getElementById('warn').innerHTML =
       `<div class="warn">${esc((DOC.report_summary || '').replace(/\*\*/g, ''))}　<span class="flat">${esc(idx.name || '')} ${fmt(idx.close)}（${pct(idx.change_pct)}）</span></div>`;
