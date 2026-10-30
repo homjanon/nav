@@ -439,13 +439,15 @@ async function boot(){
     return;
   }
   if(want) CUR = want;
-  const idx = DOC.index || {};
   document.getElementById('stamp').innerHTML =
     `生成 <b>${esc((DOC.generated_at || '').slice(5, 16).replace('T', ' '))}</b>` +
     (DOC_SRC ? `　<span class="flat">源 ${esc(DOC_SRC)}</span>` : '');
-  if(idx.close != null){
-    document.getElementById('warn').innerHTML =
-      `<div class="warn">${esc((DOC.report_summary || '').replace(/\*\*/g, ''))}　<span class="flat">${esc(idx.name || '')} ${fmt(idx.close)}（${pct(idx.change_pct)}）</span></div>`;
+  // ⚠️ 2026-10-30 用户要求：删掉摘要尾部重复的「上证指数 X（Y%）」——
+  //   日报 summary 本身就以「上证指数 …」开头，再拼一次纯属重复。
+  //   `DOC.index` 字段仍保留在 JSON 里（其它地方/排查可能用得到），只是不再渲染。
+  const _sum = (DOC.report_summary || '').replace(/\*\*/g, '');
+  if(_sum){
+    document.getElementById('warn').innerHTML = `<div class="warn">${esc(_sum)}</div>`;
   }
   paint();
   document.getElementById('foot').innerHTML =
