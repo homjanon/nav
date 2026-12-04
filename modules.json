@@ -1,6 +1,6 @@
 {
-  "version": "20260930",
-  "updated": "2026-09-30",
+  "version": 20261204,
+  "updated": "2026-12-04",
   "note": "老张工具箱 · 模块配置单一数据源。首页 nav 与后续 Android App 共用此文件；新增模块只需在此加一条。",
   "groups": [
     {
@@ -37,6 +37,21 @@
       }
     },
     {
+      "id": "evening-brief",
+      "name": "晚报 · 今日要点",
+      "desc": "晚上汇总 6 个自建站点的当日数据 · 每天 20:00",
+      "url": "https://evening.hellohopo.dpdns.org/",
+      "icon": "🌙",
+      "accent": "#0f766e",
+      "group": "finance",
+      "nav": true,
+      "app": {
+        "phase": 1,
+        "mode": "webview",
+        "note": "收口层：6 个监测站的当日汇总，入口页也指向它"
+      }
+    },
+    {
       "id": "portfolio",
       "name": "全球金融市场日报",
       "desc": "A/港/美/全球指数、商品、汇率 · 每日更新",
@@ -63,6 +78,21 @@
       "app": {
         "phase": 4,
         "mode": "webview"
+      }
+    },
+    {
+      "id": "xhs-heat",
+      "name": "资产热度雷达",
+      "desc": "小红书资产讨论热度 · 资金侧 × 社媒侧 · 每日更新",
+      "url": "https://xhs-heat.hellohopo.dpdns.org/",
+      "icon": "🔥",
+      "accent": "#d97706",
+      "group": "finance",
+      "nav": true,
+      "app": {
+        "phase": 1,
+        "mode": "webview",
+        "note": "日报详情由晚报汇总引用"
       }
     },
     {

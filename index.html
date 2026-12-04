@@ -2,629 +2,415 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="老张胡辣汤 工具箱 · 导航：12 个自建站点的入口，白天/夜间随系统切换。">
 <meta name="theme-color" content="#2563eb">
-<meta name="description" content="老张胡辣汤 工具箱 · 导航：每日速览、全球金融市场看板、卡牌助手。" />
+<title>老张胡辣汤 工具箱 · 导航</title>
+
+<!-- 图标：本站不引用 manifest.json（2026-10-03 决定），安卓主屏走 favicon 链路 -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- 图标：本站不引用 manifest.json（2026-10-03 决定）。
-     原因：安卓“添加到主屏幕”在有 manifest 时会优先用 manifest 里的 PNG，
-     而本站没有 service worker、本来就不是可安装 PWA，manifest 只会把图标
-     引到那条链路上；去掉它即改走 favicon（favicon.svg），与 ai-radar 表现一致。
-     同时 favicon 位图已修为“真满幅方底”（见交付物说明）。 -->
-<title>老张胡辣汤 工具箱 · 导航</title>
+
+<script>
+/* 主题：在首次绘制前定下，避免闪一下。
+   优先级 ?theme= > localStorage > 跟随系统 */
+(function(){
+  var m = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
+  if (!m) { try { var v = localStorage.getItem('nav-theme'); if (v === 'light' || v === 'dark') m = v; } catch (e) {} }
+  window.__navTheme = m || 'auto';
+  if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m;
+})();
+</script>
+
 <style>
+/* ────────────────────────────────────────────────
+   导航首页 · 单文件静态页（无构建、无依赖）
+   定位：纯入口。只回答"点哪个"，不含行情看板。
+   数据：12 个站的关系与描述写死在下面的 HTML 里；
+        新增站点要同时改 modules.json（供其它消费者）与本文件的 .index。
+   主题：浅色 #F4F5F6 / 深色 #13161A，跟随 prefers-color-scheme，
+        可用页脚三态开关覆盖（存 localStorage）。
+   ──────────────────────────────────────────────── */
+:root{
+  color-scheme: dark;
+  --bg:#13161a; --card:#1a1e23; --node:#20252b; --node-line:#333b43;
+  --ink:#e9edf0; --ink-2:#aab3bb; --ink-3:#828d96;
+  --line:#262c32; --line-2:#39424a; --link:#4d5861;
+  --teal:#2aa79c; --blue:#63a9e0; --violet:#a893e0; --amber:#d5a45c; --gray:#8b959d;
+  --brand:#0f766e; --brand-ink:#ffffff; --hover:#181c21;
+}
+@media (prefers-color-scheme: light){
   :root{
-    --bg:#f5f6f8; --card:#fff; --ink:#1f2329; --sub:#8a9099;
-    --line:#eceef1; --accent:#2563eb;
-    --fear:#0ea5e9; --greed:#f59e0b; --neutral:#8a9099;
-    --up:#e0392b; --down:#1ba784;
-    /* 区块节奏：标题→顶部双卡、顶部双卡→风向标、风向标→板块导航 三处共用同一间距 */
-    --gap-block:28px;
+    color-scheme: light;
+    --bg:#f4f5f6; --card:#ffffff; --node:#f2f4f5; --node-line:#dde2e6;
+    --ink:#15171a; --ink-2:#4a5058; --ink-3:#6f767e;
+    --line:#e3e6e9; --line-2:#c9cfd4; --link:#9aa4ad;
+    --teal:#0f766e; --blue:#1f6fb2; --violet:#6b4fa8; --amber:#8a5510; --gray:#5d666e;
+    --hover:#eff2f3;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{
-    margin:0 auto;max-width:860px;min-height:100dvh;padding:32px 16px 60px;
-    background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-    line-height:1.6;
-  }
-  .header{text-align:center;margin-bottom:var(--gap-block)}
-  .header h1{font-size:22px;margin:0 0 var(--gap-block);font-weight:800;letter-spacing:.02em}
-  .header p{font-size:13px;color:var(--sub);margin:0}
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f5f6;--card:#ffffff;--node:#f2f4f5;--node-line:#dde2e6;
+  --ink:#15171a;--ink-2:#4a5058;--ink-3:#6f767e;--line:#e3e6e9;--line-2:#c9cfd4;
+  --link:#9aa4ad;--teal:#0f766e;--blue:#1f6fb2;--violet:#6b4fa8;--amber:#8a5510;
+  --gray:#5d666e;--hover:#eff2f3;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#13161a;--card:#1a1e23;--node:#20252b;--node-line:#333b43;
+  --ink:#e9edf0;--ink-2:#aab3bb;--ink-3:#828d96;--line:#262c32;--line-2:#39424a;
+  --link:#4d5861;--teal:#2aa79c;--blue:#63a9e0;--violet:#a893e0;--amber:#d5a45c;
+  --gray:#8b959d;--hover:#181c21;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.5;font-feature-settings:"tnum" 1;transition:background .18s ease,color .18s ease}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 24px;min-height:100vh;display:flex;flex-direction:column}
 
-  /* ===== 风向标区 ===== */
-  .today{margin-bottom:var(--gap-block)}
-  .today-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .today-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
-  .today-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
-  .today-date{font-size:12px;color:var(--sub)}
+/* 页头 */
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;
+  padding:22px 0 12px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+h1{font-size:22px;font-weight:700;letter-spacing:-.4px}
+h1 em{font-style:normal;color:var(--teal)}
+.hmeta{font-size:12.5px;color:var(--ink-3);text-align:right;line-height:1.6}
+.hmeta b{color:var(--ink);font-weight:600}
 
-  /* 上行（摸鱼日报｜今日定性导语）与下行（恐惧指数+VIX｜秋哥操作）共用同一套列轨，
-     四张卡的左右竖边落在同一条线上；行内 stretch 等高。
-     auto-fit 的用意：导语拉取失败整卡隐藏时，摸鱼日报自动占满整行，不留空列 */
-  .top-row,.today-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-  .top-row>*,.today-grid>*{min-width:0}
-  /* stretch 只作用于网格项本身，摸鱼卡是 .daily-wrap 的子元素，需让它填满单元格才能与导语卡等高 */
-  .daily-wrap{display:flex;flex-direction:column}
-  .daily-wrap .news-card{flex:1;margin-bottom:0}
-  /* 卡片内部改为纵向弹性布局，供下方 .vix-wrap 的 margin-top:auto 吸收富余量 */
-  .t-card{display:flex;flex-direction:column}
+/* 环境条：天气 + 今日状态 + 摸鱼语录（均来自 60s） */
+.ambient{display:flex;align-items:center;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);min-height:38px;flex-wrap:wrap}
+.seg{display:flex;align-items:center;gap:8px;padding:8px 0}
+.seg + .seg{padding-left:18px;margin-left:18px;border-left:1px solid var(--line)}
+.seg .lab{font-size:12px;color:var(--ink-3)}
+.wx .t{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.3px}
+.wx .aq{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 5px}
+.st{font-weight:600;color:var(--ink)}
+.st.holiday{color:var(--teal)}
+.st.makeup{color:var(--amber)}
+.st.weekend{color:var(--ink-2)}
+.cd{color:var(--ink-3);font-size:12.5px}
+.dim{color:var(--ink-3)}
+.quote{color:var(--ink-3);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;flex:1;min-width:0}
 
-  .t-card{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--line);
-    box-shadow:0 1px 3px rgba(0,0,0,.05)}
+/* 关系图 */
+.flowwrap{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  margin:12px 0 0;padding:8px 16px 2px}
+.flowhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.flowhead h2{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--ink-2)}
+.flowhead span{font-size:12px;color:var(--ink-3)}
+.flowwrap svg{width:100%;height:auto;display:block}
+.flowtext{display:none}
 
-  /* 小旭恐惧指数卡 */
-  .xxfi-top{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
-  .xxfi-num{font-size:40px;font-weight:800;line-height:1}
-  .xxfi-badge{font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:3px 10px}
-  .b-buy{background:var(--up)} .b-acc{background:#3aa0ff}
-  .b-hold{background:var(--neutral)} .b-red{background:#d85a30} .b-sell{background:var(--down)}
-  .xxfi-label{font-size:12px;color:var(--sub);margin-bottom:14px}
-  .gauge{height:8px;background:var(--line);border-radius:4px;position:relative;margin-bottom:10px}
-  .gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .6s ease}
-  .gauge-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-bottom:8px}
-  .xxfi-advice{font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
+/* 索引 */
+.idxhead{display:flex;justify-content:space-between;align-items:baseline;
+  margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line-2)}
+.idxhead h2{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--ink-2)}
+.idxhead span{font-size:12px;color:var(--ink-3)}
+.index{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;flex:1;align-content:start}
+.row{display:grid;grid-template-columns:24px 1fr auto;align-items:baseline;
+  gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);
+  text-decoration:none;color:inherit;transition:background .12s}
+.row:hover{background:var(--hover)}
+.row:hover .nm{color:var(--teal)}
+.i{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.nm{font-size:15.5px;font-weight:600;letter-spacing:-.2px;transition:color .12s}
+.ds{grid-column:2 / span 2;font-size:14px;color:var(--ink-3);line-height:1.5;margin-top:-1px}
+.tg{font-size:12px;letter-spacing:.03em;padding:1px 7px;border-radius:3px;
+  border:1px solid currentColor;white-space:nowrap}
+.t-teal{color:var(--teal)}.t-blue{color:var(--blue)}.t-violet{color:var(--violet)}
+.t-amber{color:var(--amber)}.t-gray{color:var(--gray)}
 
-  /* VIX 迷你区块（填充小旭卡留白） */
-  /* VIX 区块钉到卡底：margin-top:auto 吸收等高产生的富余量，无富余时靠自身 border-top + padding 分隔 */
-  .vix-wrap{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
-  .vix-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .vix-label{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
-  .vix-label small{color:var(--sub);font-weight:400}
-  .vix-num{font-size:20px;font-weight:800;line-height:1}
-  .vix-chg{font-size:12px;font-weight:700;margin-left:6px}
-  .vix-tag{font-size:10px;color:#fff;border-radius:6px;padding:2px 7px;margin-left:8px}
-  .vix-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-bottom:4px}
-  .vix-bar{height:6px;background:var(--line);border-radius:3px;position:relative}
-  .vix-bar i{position:absolute;top:-3px;width:3px;height:12px;background:var(--ink);border-radius:2px;transition:left .6s ease}
-  .vix-hint{font-size:11px;color:var(--sub);margin-top:6px}
+/* 页脚 */
+footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  font-size:12px;color:var(--ink-3)}
+.fl{display:flex;flex-direction:column;gap:3px}
+.fl b{color:var(--ink-2)}
+.fl a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+.fl a:hover{color:var(--teal)}
+.themeSw{display:flex;align-items:center;gap:2px;flex:none}
+.themeSw .lab{font-size:12px;color:var(--ink-3);margin-right:6px}
+.themeSw button{font:inherit;font-size:12px;color:var(--ink-3);background:none;border:0;
+  cursor:pointer;padding:2px 7px;border-radius:4px;transition:background .12s,color .12s}
+.themeSw button:hover{color:var(--ink);background:var(--hover)}
+.themeSw button.on{color:var(--teal);font-weight:600;background:var(--hover)}
 
-  /* 秋哥卡 */
-  .qg-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
-  .qg-idx{font-size:22px;font-weight:800}
-  .qg-chg{font-size:14px;font-weight:700}
-  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--sub)}
-  .qg-levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .lvl{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--sub)}
-  .lvl b{color:var(--ink)}
-  .qg-sec{margin-bottom:10px}
-  .qg-sec-name{font-size:12px;font-weight:700;margin-bottom:6px}
-  .qg-sec-name small{color:var(--sub);font-weight:400}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:11px;border-radius:8px;padding:3px 9px;background:var(--bg);border:1px solid var(--line)}
-  .chip.pick{background:#eef7ff;border-color:#bcd9f5;color:#185fa5}
-  .chip.watch{background:#f0fdf4;border-color:#bae6c4;color:#3b6d11}
-  .chip.avoid{background:#fef2f2;border-color:#f5c2c2;color:#a32d2d}
-  .qg-picks-detail{margin-bottom:10px}
-  .qg-pick-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;
-    background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px}
-  .qg-pick-row .nm{font-weight:600}
-  .qg-pick-row a.nm{color:inherit;text-decoration:none;border-bottom:1px dashed #c9d6ea}
-  .qg-pick-row a.nm:hover{color:var(--accent);border-bottom-color:var(--accent)}
-  .qg-pick-row .act{color:#185fa5;font-size:11px}
-  .qg-pick-row .pos{color:var(--sub);font-size:11px}
-
-  .outlook{margin-top:12px;background:linear-gradient(90deg,#fdf8ef,#faf5e8);border:1px solid #f0e4c8;
-    border-radius:10px;padding:10px 12px;font-size:12px;color:#633806;line-height:1.7}
-  .outlook b{display:block;font-size:12px;margin-bottom:4px}
-
-  /* 今日定性导语（与摸鱼日报同排的卡片，尺寸与 .news-card 对齐） */
-  .lede-card{background:linear-gradient(90deg,#eef4ff,#f6f9ff);border:1px solid #d5e2f8;
-    border-radius:14px;padding:12px 16px;box-shadow:0 1px 3px rgba(0,0,0,.05);
-    font-size:13px;color:#0c447c;line-height:1.7;text-align:left}
-  .lede-card b{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:#185fa5}
-
-  /* 加载失败占位 */
-  .err-box{font-size:12px;color:var(--sub);padding:20px;text-align:center}
-
-  /* ===== 导航卡片 ===== */
-  .nav-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:12px}
-  .nav-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-  .card{
-    display:block;position:relative;text-decoration:none;color:var(--ink);
-    background:var(--card);border-radius:16px;padding:18px 16px;
-    border:1px solid var(--line);
-    box-shadow:0 1px 3px rgba(0,0,0,.05);
-    transition:transform .15s ease,box-shadow .15s ease;
-    overflow:hidden;
-  }
-  .card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.09)}
-  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
-  .card .ico{font-size:26px;line-height:1;margin-bottom:10px}
-  .card h2{font-size:15px;margin:0 0 4px;font-weight:700}
-  .card .desc{font-size:12px;color:var(--sub);margin:0 0 8px}
-  .card .url{font-size:11px;color:var(--accent);word-break:break-all}
-  .foot{color:var(--sub);font-size:11px;text-align:center;margin-top:28px}
-  .loading{color:var(--sub);font-size:12px;padding:8px 0}
-
-  /* 每日速览（分层）。列宽与等高由 .top-row 统一控制（见「风向标区」） */
-  .daily-line{
-    display:block;font-size:13px;color:var(--sub);line-height:1.7;
-    background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:8px 16px;margin-bottom:6px;text-align:left;
-  }
-  .daily-line:last-child{margin-bottom:0}
-  .daily-line b{font-weight:600;color:var(--ink)}
-  .daily-line .ic{margin-right:6px}
-  /* 预警等级 */
-  .dl-red{background:#fef2f2;border-color:#f5c2c2;color:#a32d2d}
-  .dl-red b{color:#a32d2d}
-  .dl-orange{background:#fdf6ec;border-color:#f5ddb8;color:#9a5b1f}
-  .dl-orange b{color:#9a5b1f}
-  .dl-yellow{background:#fefbe8;border-color:#eee6a8;color:#7a6a10}
-  .dl-yellow b{color:#7a6a10}
-  .dl-blue{background:#eef6ff;border-color:#c5ddf5;color:#185fa5}
-  .dl-blue b{color:#185fa5}
-  .daily-line .dl-tag{display:inline-block;font-size:10px;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:1px;color:#fff}
-  .dl-tag.red{background:#e24b4a}.dl-tag.orange{background:#f0997b}.dl-tag.yellow{background:#e6b84c}
-
-  /* 摸鱼日报卡片 */
-  .news-card{
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:12px 16px 10px;margin-bottom:6px;text-align:left;
-  }
-  .news-card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-  .news-card-head b{font-weight:700;color:var(--ink);font-size:14px}
-  .news-card-head .dl-date{font-size:11px;color:var(--sub)}
-  .news-card-head .dl-updating{font-style:normal;font-size:10px;color:#e6a23c;background:#fdf6ec;border:1px solid #f5ddb8;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
-  .news-card-head .dl-more{font-size:11px;color:var(--accent);text-decoration:none;margin-left:auto;white-space:nowrap;font-weight:600}
-  .news-card-head .dl-more:hover{opacity:.75}
-  .news-card-head .dl-date{margin-left:10px}
-  /* 摸鱼内容 */
-  .moyu-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);line-height:1.6;padding:4px 0}
-  .moyu-row .mk{flex-shrink:0;width:34px;font-size:11px;color:var(--sub);text-align:left}
-  .moyu-progress{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
-  .moyu-bar{flex:1 1 auto;min-width:40px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-  .moyu-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-  .moyu-pct{font-size:11px;color:var(--sub);flex-shrink:0;white-space:nowrap;text-align:right}
-  .moyu-quote{font-size:12.5px;color:#8a6d3b;background:#fdf8ec;border:1px solid #f0e3c0;border-radius:8px;padding:8px 12px;margin-top:8px;line-height:1.7}
-  .moyu-today{display:inline-flex;align-items:center;gap:4px;font-size:11px;border-radius:6px;padding:1px 8px}
-  .moyu-today.work{background:#eef6ff;color:#185fa5}
-  .moyu-today.weekend{background:#f0f7f0;color:#1ba784}
-  .moyu-today.holiday{background:#fef2f2;color:#c0392b}
-  .moyu-today.makeup{background:#fdf6ec;color:#9a5b1f}
-  .moyu-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;border-radius:6px;padding:1px 8px;background:#fdf3e7;color:#b26a00}
-  .moyu-chip.term{background:#eef4ff;color:#185fa5}
-
-  /* 数据更新时间标注 */
-  .update-note{font-size:10px;color:#b3b9c0;text-align:center;margin:10px auto 0;max-width:720px;line-height:1.6}
+@media (max-width:880px){
+  .index{grid-template-columns:1fr;column-gap:0}
+  .wrap{padding:0 18px 22px}
+  h1{font-size:19px}
+  .hmeta{text-align:left}
+  .nm{font-size:15px}
+  .seg + .seg{padding-left:0;margin-left:0;border-left:0}
+  .ambient{flex-direction:column;align-items:flex-start;padding:6px 0;gap:2px}
+  .quote{white-space:normal;overflow:visible;line-height:1.6}
+  .flowwrap svg{display:none}
+  .flowtext{display:block;font-size:13px;color:var(--ink-2);line-height:1.75;padding:8px 0 10px}
+  .flowtext b{color:var(--teal)}
+  footer{flex-direction:column;gap:10px}
+}
 </style>
 </head>
 <body>
-  <div class="header">
-    <h1>🏠 老张胡辣汤 工具箱</h1>
-    <div class="top-row">
-      <div class="daily-wrap" id="dailyWrap"></div>
-      <!-- 今日定性导语：从风向标移来与摸鱼日报并排。拉取失败时整卡隐藏，auto-fit 会让摸鱼日报自动回到整行 -->
-      <div class="lede-card" id="ledeBar" style="display:none">
-        <b>📰 今日定性导语</b>
-        <span id="ledeText"></span>
-      </div>
-    </div>
+<div class="wrap">
+
+<header>
+  <h1>老张胡辣汤 <em>工具箱</em></h1>
+  <div class="hmeta">
+    <span id="dateLine">—</span><br>
+    <b>12</b> 个站 · <b>5</b> 个每天看 · 晚上由晚报收口
   </div>
+</header>
 
-  <!-- 风向标 -->
-  <section class="today">
-    <div class="today-head">
-      <div class="today-title">风向标</div>
-      <div class="today-date" id="todayDate">加载中…</div>
-    </div>
-    <div class="today-grid">
-      <!-- 小旭恐惧指数 -->
-      <div class="t-card">
-        <div class="xxfi-top">
-          <span class="xxfi-num" id="xxfiNum">--</span>
-          <span class="xxfi-badge b-hold" id="xxfiBadge">加载中</span>
-        </div>
-        <div class="xxfi-label">小旭恐惧指数 XXFI · 反向情绪指标</div>
-        <div class="gauge-scale"><span>极度贪婪</span><span>中性</span><span>极度恐惧</span></div>
-        <div class="gauge"><div class="gauge-fill" id="xxfiGauge" style="width:50%;background:var(--neutral)"></div></div>
-        <div class="xxfi-advice" id="xxfiAdvice">加载中…</div>
-        <!-- VIX 恐慌指数 -->
-        <div class="vix-wrap">
-          <div class="vix-top">
-            <div class="vix-label">VIX 恐慌指数 <small>· 美股</small></div>
-            <div>
-              <span class="vix-num" id="vixNum">--</span>
-              <span class="vix-chg" id="vixChg">--</span>
-              <span class="vix-tag" id="vixTag" style="background:var(--neutral)">加载中</span>
-            </div>
-          </div>
-          <div class="vix-scale"><span>极低</span><span>正常</span><span>恐慌</span><span>极度恐慌</span></div>
-          <div class="vix-bar" id="vixBar"><i style="left:50%"></i></div>
-          <div class="vix-hint" id="vixHint">VIX ≥30 恐慌 · ≥40 极度恐慌 · ≤12 极低贪婪</div>
-        </div>
-      </div>
-
-      <!-- 秋哥操作 -->
-      <div class="t-card">
-        <div class="qg-top">
-          <span class="qg-idx" id="qgIdx">--</span>
-          <span class="qg-chg" id="qgChg">--</span>
-        </div>
-        <div class="qg-levels" id="qgLevels"></div>
-        <div class="qg-picks-detail" id="qgPicks"></div>
-        <div class="qg-picks-detail" id="qgHoldings"></div>
-      </div>
-    </div>
-    <div class="update-note" id="updateNote" style="display:none"></div>
-  </section>
-
-  <!-- 板块导航 -->
-  <div class="nav-title">板块导航</div>
-  <!-- 模块宫格。数据源＝同目录 modules.json（唯一维护入口）；下面的静态卡片仅作兜底，
-       若 modules.json 拉取失败（断网/CDN 异常）页面照旧显示，不会空白。 -->
-  <div class="grid" id="navGrid">
-    <a class="card" href="https://portfolio.hellohopo.dpdns.org/" style="--accent:#2563eb">
-      <div class="ico">📈</div>
-      <h2>全球金融市场日报</h2>
-      <p class="desc">A/港/美/全球指数、商品、汇率 · 每日更新</p>
-      <p class="url">portfolio.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://market-live.hellohopo.dpdns.org/" style="--accent:#0ea5e9">
-      <div class="ico">📊</div>
-      <h2>实时市场看板</h2>
-      <p class="desc">XXFI 恐惧指数 · A股冰点 · 实时行情</p>
-      <p class="url">market-live.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://ai-radar.hellohopo.dpdns.org/" style="--accent:#0d9488">
-      <div class="ico">📡</div>
-      <h2>AI 前沿雷达</h2>
-      <p class="desc">大模型/Agent/Skill 动态 · 七车道 + 应用案例库 · 每日 08:10</p>
-      <p class="url">ai-radar.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://inv.hellohopo.dpdns.org/" style="--accent:#2563eb">
-      <div class="ico">💼</div>
-      <h2>个人投资管理系统</h2>
-      <p class="desc">持仓 · 盈亏 · 云端同步</p>
-      <p class="url">inv.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://xiaoxu-fear.hellohopo.dpdns.org/" style="--accent:#6366f1">
-      <div class="ico">🧊</div>
-      <h2>小旭恐惧指数</h2>
-      <p class="desc">XXFI 反向情绪指标 · 恐慌/贪婪判断</p>
-      <p class="url">xiaoxu-fear.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://cmb-tracker.hellohopo.dpdns.org/" style="--accent:#e6a23c">
-      <div class="ico">🏦</div>
-      <h2>招招五维 · 银行追踪</h2>
-      <p class="desc">五大行五维评分 · 价值投资追踪</p>
-      <p class="url">cmb-tracker.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://douban-tracker.hellohopo.dpdns.org/" style="--accent:#00b51d">
-      <div class="ico">🎬</div>
-      <h2>豆瓣楼主发言追踪</h2>
-      <p class="desc">楼主发言 · 持仓动态 · 每日报告</p>
-      <p class="url">douban-tracker.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://qdii-nav-tracker.hellohopo.dpdns.org/" style="--accent:#0891b2">
-      <div class="ico">🪙</div>
-      <h2>QDII 净值跟踪</h2>
-      <p class="desc">每日净值 · 溢价率追踪</p>
-      <p class="url">qdii-nav-tracker.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://delivery-ocr.hellohopo.dpdns.org/" style="--accent:#7c3aed">
-      <div class="ico">📄</div>
-      <h2>快递单 OCR 识别</h2>
-      <p class="desc">拍照识别快递单 · 物流信息提取</p>
-      <p class="url">delivery-ocr.hellohopo.dpdns.org</p>
-    </a>
-    <a class="card" href="https://blog.hellohopo.dpdns.org/" style="--accent:#f59e0b">
-      <div class="ico">✍️</div>
-      <h2>老张随笔</h2>
-      <p class="desc">投资思考 · 生活记录 · 写文章</p>
-      <p class="url">blog.hellohopo.dpdns.org</p>
-    </a>
+<div class="ambient">
+  <div class="seg wx" id="wx"><span class="lab">天气</span><span class="dim">…</span></div>
+  <div class="seg">
+    <span class="lab">今日</span><span class="st" id="st">—</span><span class="cd" id="cd"></span>
   </div>
+  <div class="seg" id="quoteSeg" hidden><span class="quote" id="quote"></span></div>
+</div>
 
-  <!-- 模块宫格渲染器：以 modules.json 为唯一数据源；拉取失败则保留上面的静态兜底。
-       过滤 nav:false 的模块（如经济师刷题站，只在 App 里出现，不上首页）。 -->
-  <script>
-  (async function renderModules() {
-    try {
-      const res = await fetch('modules.json?ts=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' });
-      if (!res.ok) return;
-      const cfg = await res.json();
-      const list = (cfg.modules || []).filter(m => m.nav !== false && m.url);
-      if (!list.length) return;
-      const grid = document.getElementById('navGrid');
-      if (!grid) return;
-      const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,
-        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const host = u => { try { return new URL(u).host; } catch (e) { return ''; } };
-      grid.innerHTML = list.map(m => `
-      <a class="card" href="${esc(m.url)}" style="--accent:${esc(m.accent || '#2563eb')}">
-        <div class="ico">${esc(m.icon || '🔗')}</div>
-        <h2>${esc(m.name)}</h2>
-        <p class="desc">${esc(m.desc)}</p>
-        <p class="url">${esc(host(m.url))}</p>
-      </a>`).join('');
-    } catch (e) { /* 静默降级：保留静态兜底卡片 */ }
-  })();
-  </script>
+<section class="flowwrap">
+  <div class="flowhead">
+    <h2>站点关系</h2>
+    <span>晚报汇总的是这 6 个；另外 5 个自己看</span>
+  </div>
+  <svg viewBox="0 0 1080 192" role="img" aria-label="六个监测站汇入晚报，次日形成日报">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--link)"/>
+      </marker>
+    </defs>
+    <g font-size="12" fill="var(--ink)" font-family="-apple-system,PingFang SC,sans-serif">
+      <rect x="0" y="6"   width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="23">AI 雷达</text>
+      <rect x="0" y="37"  width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="54">市场看板</text>
+      <rect x="0" y="68"  width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="85">小旭情绪</text>
+      <rect x="0" y="99"  width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="116">招招五维</text>
+      <rect x="0" y="130" width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="147">豆瓣追踪</text>
+      <rect x="0" y="161" width="152" height="26" rx="4" fill="var(--node)" stroke="var(--node-line)"/><text x="12" y="178">热度雷达</text>
+    </g>
+    <g stroke="var(--link)" stroke-width="1.1" fill="none">
+      <path d="M152,19  C240,19  250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M152,50  C240,50  250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M152,81  C240,81  250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M152,112 C240,112 250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M152,143 C240,143 250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M152,174 C240,174 250,98  312,98" marker-end="url(#ar)"/>
+      <path d="M512,98  L634,98" marker-end="url(#ar)"/>
+    </g>
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <rect x="318" y="71" width="194" height="54" rx="6" fill="var(--brand)"/>
+      <text x="334" y="93" font-size="16" font-weight="700" fill="var(--brand-ink)">晚报</text>
+      <text x="334" y="111" font-size="12" fill="#b8e0da">每天 20:00 · 收口</text>
+    </g>
+    <g font-family="-apple-system,PingFang SC,sans-serif">
+      <rect x="640" y="71" width="190" height="54" rx="6" fill="var(--node)" stroke="var(--node-line)"/>
+      <text x="656" y="93" font-size="16" font-weight="700" fill="var(--ink)">日报</text>
+      <text x="656" y="111" font-size="12" fill="var(--ink-3)">次日 07:00 · 开盘前</text>
+    </g>
+    <text x="640" y="152" font-size="12" fill="var(--ink-3)"
+          font-family="-apple-system,PingFang SC,sans-serif">净值 / 投资管理 / 快递 OCR / 随笔 不在晚报里</text>
+  </svg>
+  <p class="flowtext">6 个监测站（AI 雷达 · 市场看板 · 小旭情绪 · 招招五维 · 豆瓣追踪 · 热度雷达）汇入 <b>晚报</b>，次日形成 <b>日报</b>。<br>净值 / 投资管理 / 快递 OCR / 随笔 不在晚报里。</p>
+</section>
 
-  <div class="foot">老张胡辣汤 工具箱 · 2026 · 仅供研究，非投资建议</div>
+<div class="idxhead">
+  <h2>全部 12 个站</h2>
+  <span>点名称直达</span>
+</div>
+
+<nav class="index">
+  <a class="row" href="https://evening.hellohopo.dpdns.org/">
+    <span class="i">01</span><span class="nm">晚报</span><span class="tg t-teal">收口</span>
+    <span class="ds">当天所有金融仓的汇总，晚上读这一篇</span>
+  </a>
+  <a class="row" href="https://portfolio.hellohopo.dpdns.org/">
+    <span class="i">02</span><span class="nm">日报</span><span class="tg t-blue">行情</span>
+    <span class="ds">全球指数、行业、大宗与汇率，附 QDII 溢价</span>
+  </a>
+  <a class="row" href="https://qdii-nav-tracker.hellohopo.dpdns.org/">
+    <span class="i">03</span><span class="nm">净值</span><span class="tg t-blue">预测</span>
+    <span class="ds">12 只场外 QDII 的次日净值，三通道自动选优</span>
+  </a>
+  <a class="row" href="https://xiaoxu-fear.hellohopo.dpdns.org/">
+    <span class="i">04</span><span class="nm">情绪</span><span class="tg t-violet">信号</span>
+    <span class="ds">XXFI 恐惧指数与 VIX 水位</span>
+  </a>
+  <a class="row" href="https://cmb-tracker.hellohopo.dpdns.org/">
+    <span class="i">05</span><span class="nm">持仓</span><span class="tg t-violet">追踪</span>
+    <span class="ds">五大行五维评分、持仓回撤与四档提醒</span>
+  </a>
+  <a class="row" href="https://xhs-heat.hellohopo.dpdns.org/">
+    <span class="i">06</span><span class="nm">热度雷达</span><span class="tg t-amber">热度</span>
+    <span class="ds">小红书上什么资产在被讨论，资金侧 × 社媒侧</span>
+  </a>
+  <a class="row" href="https://market-live.hellohopo.dpdns.org/">
+    <span class="i">07</span><span class="nm">市场看板</span><span class="tg t-blue">实时</span>
+    <span class="ds">多市场行情，30 分钟刷新，含 VIX</span>
+  </a>
+  <a class="row" href="https://ai-radar.hellohopo.dpdns.org/">
+    <span class="i">08</span><span class="nm">AI 雷达</span><span class="tg t-gray">AI</span>
+    <span class="ds">大模型与 Agent 动态，每日精选</span>
+  </a>
+  <a class="row" href="https://douban-tracker.hellohopo.dpdns.org/">
+    <span class="i">09</span><span class="nm">豆瓣追踪</span><span class="tg t-gray">内容</span>
+    <span class="ds">楼主发言与动态，按日归档</span>
+  </a>
+  <a class="row" href="https://inv.hellohopo.dpdns.org/">
+    <span class="i">10</span><span class="nm">投资管理</span><span class="tg t-violet">持仓</span>
+    <span class="ds">持仓、盈亏与云端同步</span>
+  </a>
+  <a class="row" href="https://delivery-ocr.hellohopo.dpdns.org/">
+    <span class="i">11</span><span class="nm">快递 OCR</span><span class="tg t-gray">工具</span>
+    <span class="ds">识别快递单，提取物流信息</span>
+  </a>
+  <a class="row" href="https://blog.hellohopo.dpdns.org/">
+    <span class="i">12</span><span class="nm">老张随笔</span><span class="tg t-amber">内容</span>
+    <span class="ds">投资思考与生活记录</span>
+  </a>
+</nav>
+
+<footer>
+  <div class="fl">
+    <span>数据流：6 个监测站 → <b>晚报</b> 20:00 收口 → 次日 <b>日报</b></span>
+    <span>天气与今日状态来自 60s · <a href="stock.html">秋哥个股页</a></span>
+  </div>
+  <div class="themeSw" id="themeSw" role="group" aria-label="主题">
+    <span class="lab">主题</span>
+    <button type="button" data-mode="auto">自动</button>
+    <button type="button" data-mode="light">浅色</button>
+    <button type="button" data-mode="dark">深色</button>
+  </div>
+</footer>
+
+</div>
 
 <script>
-// GitHub 内容三级加速：jsdelivr CDN → proxy 代理 → 直连（国内直连 GitHub 常超时）
-const PROXY_URL = 'https://proxy.hellohopo.dpdns.org/?url=';
-const GH_REPOS = {
-  market: 'homjanon/market-live@main/docs/data.json',
-  qiuge:  'homjanon/xiaoxu-fear@main/output/qiuge_report.json',
-  lede:   'homjanon/portfolio@main/docs/daily-report.md'
-};
-const JSDELIVR = id => 'https://cdn.jsdelivr.net/gh/' + GH_REPOS[id];
-const GITHUB_RAW = id => 'https://raw.githubusercontent.com/' + GH_REPOS[id].replace('@', '/');
-const PROXYED = id => PROXY_URL + encodeURIComponent(GITHUB_RAW(id));
+(function(){
+  'use strict';
 
-async function fetchSmart(id){
-  // 全部 proxy 优先（无缓存保实时）；raw 次之；jsdelivr 最后兜底（有 12h 缓存，仅当前两者都挂时才用，宁旧勿无）
-  const order = ['proxy','raw','jsdelivr'];
-  const urls = { jsdelivr:JSDELIVR(id), proxy:PROXYED(id), raw:GITHUB_RAW(id) };
-  for(const k of order){
-    try{
-      const r = await fetch(urls[k], {cache:'no-store'});
-      if(r.ok) return r;
-    }catch(e){}
+  /* ── 主题三态 ── */
+  var KEY = 'nav-theme';
+  var btns = document.querySelectorAll('#themeSw button');
+
+  function apply(mode){
+    var root = document.documentElement;
+    if (mode === 'auto') root.removeAttribute('data-theme');
+    else root.dataset.theme = mode;
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].dataset.mode === mode;
+      btns[i].className = on ? 'on' : '';
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
-  return fetch(urls.raw, {cache:'no-store'});
-}
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
-// market-live data.json：一次请求同时拿到 XXFI + VIX（30分钟自动更新）
-let marketTime = null;
-async function loadMarketLive(){
-  try{
-    const r = await fetchSmart('market');
-    const d = await r.json();
-    if(d.generated_at) marketTime = d.generated_at;
-
-    // —— 小旭恐惧指数 ——
-    const xxfi = d.xxfi || {};
-    const v = Number(xxfi.XXFI);
-    if(!isNaN(v)){
-      document.getElementById('xxfiNum').textContent = v.toFixed(1);
-      const badge = document.getElementById('xxfiBadge');
-      const sig = (xxfi.contrarian_signal||'HOLD').toUpperCase();
-      badge.textContent = sig;
-      badge.className = 'xxfi-badge ' + ({BUY:'b-buy',ACCUMULATE:'b-acc',HOLD:'b-hold',REDUCE:'b-red',SELL:'b-sell'}[sig]||'b-hold');
-      const gauge = document.getElementById('xxfiGauge');
-      // 数值越大越恐惧 → 进度条从左(贪婪)到右(恐惧)，与 VIX 同向
-      gauge.style.width = Math.max(0,Math.min(100,v)) + '%';
-      gauge.style.background = v>=75?'var(--up)':v>=60?'#d85a30':v>=40?'var(--neutral)':v>=25?'#3aa0ff':'var(--down)';
-      document.getElementById('xxfiAdvice').textContent = (xxfi.level||'') + '。' + (xxfi.advice||'').split('。')[0] + '。';
-    }
-
-    // —— VIX 恐慌指数 ——
-    const vix = d.us_fear && d.us_fear.vix;
-    if(vix && vix.price != null){
-      const p = Number(vix.price);
-      const pp = vix.prev_close;
-      const chg = pp ? (p-pp)/pp*100 : null;
-      renderVIX(p, chg);
-    }
-    renderUpdateNote();
-  }catch(e){
-    document.getElementById('xxfiAdvice').textContent = '小旭恐惧指数加载失败';
-    document.getElementById('vixNum').textContent = '--';
-    document.getElementById('vixTag').textContent = '不可用';
-    document.getElementById('vixTag').style.background = 'var(--neutral)';
-  }
-}
-
-// 数据更新时间标注（小旭/VIX=30分钟 · 秋哥=交易日盘后 · 导语=每日清晨）
-let qgDate = null;
-function renderUpdateNote(){
-  const el = document.getElementById('updateNote');
-  if(!el) return;
-  const parts = [];
-  if(marketTime) parts.push('行情/小旭 ' + marketTime);
-  if(qgDate) parts.push('秋哥 ' + qgDate);
-  if(ledeDate) parts.push('导语 ' + ledeDate);
-  if(!parts.length) return;
-  el.textContent = '数据更新 · ' + parts.join(' ｜ ');
-  el.style.display = 'block';
-}
-
-async function loadQG(){
-  try{
-    const r = await fetchSmart('qiuge');
-    const d = await r.json();
-    const idx = d.index||{};
-    document.getElementById('qgIdx').textContent = (idx.name||'上证指数') + ' ' + (idx.close!=null?idx.close:'--');
-    const chg = document.getElementById('qgChg');
-    const c = idx.change_pct;
-    if(c!=null){
-      chg.textContent = (c>0?'+':'') + Number(c).toFixed(2) + '%';
-      chg.className = 'qg-chg ' + (c>0?'up':c<0?'down':'flat');
-    }
-    const lv = d.levels||{};
-    let lh = '';
-    if(lv.support!=null) lh += '<span class="lvl">支撑 <b>'+lv.support+'</b></span>';
-    if(lv.pressure!=null) lh += '<span class="lvl">压力 <b>'+lv.pressure+'</b></span>';
-    if(lv.strong_support!=null) lh += '<span class="lvl">强支撑 <b>'+lv.strong_support+'</b></span>';
-    if(d.position_max!=null) lh += '<span class="lvl">仓位上限 <b>'+d.position_max+'</b></span>';
-    document.getElementById('qgLevels').innerHTML = lh;
-    const pd = d.picks_detail||[];
-    let ph = '';
-    if(pd.length){
-      ph += '<div class="qg-sec"><div class="qg-sec-name">精选标的 <small>picks</small></div>';
-      ph += pd.map(p=>'<div class="qg-pick-row"><a class="nm" href="stock.html?code='+esc(p.code)+'">'+esc(p.name)+'</a><span class="act">'+esc(p.action||'')+'</span><span class="pos">'+esc(p.position||'')+'</span></div>').join('');
-      ph += '</div>';
-    }else if((d.picks_name||[]).length){
-      ph += '<div class="qg-sec"><div class="qg-sec-name">精选标的 <small>picks</small></div><div class="chips">'+
-        d.picks_name.map(n=>'<span class="chip pick">'+esc(n)+'</span>').join('')+'</div></div>';
-    }
-    document.getElementById('qgPicks').innerHTML = ph;
-    // 持仓管理（holdings，2026-08-22 起 picks/holdings 分离：招行等持仓动作移到这里）
-    const hd = d.holdings||[];
-    let hh = '';
-    if(hd.length){
-      hh += '<div class="qg-sec"><div class="qg-sec-name">持仓管理 <small>holdings</small></div>';
-      hh += hd.map(p=>'<div class="qg-pick-row"><a class="nm" href="stock.html?code='+esc(p.code)+'">'+esc(p.name)+'</a><span class="act">'+esc(p.action||'')+'</span></div>').join('');  // 公开页不展示仓位数量
-      hh += '</div>';
-    }
-    document.getElementById('qgHoldings').innerHTML = hh;
-    qgDate = d.data_date || null;
-    renderUpdateNote();
-    return d;
-  }catch(e){
-    document.getElementById('qgPicks').innerHTML = '<div class="err-box">秋哥操作加载失败</div>';
-    return null;
-  }
-}
-
-// 今日定性导语：从 portfolio 日报 MD 提取第一段
-let ledeDate = null;
-async function loadLede(){
-  try{
-    const r = await fetchSmart('lede');
-    const md = await r.text();
-    const m = md.match(/\*\*今日定性导语\*\*[:：]\s*([^\n]+)/);
-    if(m && m[1]){
-      document.getElementById('ledeText').textContent = m[1].trim().replace(/\*\*/g, '');
-      document.getElementById('ledeBar').style.display = 'block';
-      // 从标题提取日期，如「全球金融资讯日报 | 2026年8月8日 星期六」
-      const dm = md.match(/\|?\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
-      if(dm) ledeDate = dm[1]+'-'+String(dm[2]).padStart(2,'0')+'-'+String(dm[3]).padStart(2,'0');
-      renderUpdateNote();
-    }
-  }catch(e){ /* 加载失败则隐藏 */ }
-}
-
-function setDate(){
-  const now = new Date(Date.now()+8*3600*1000);
-  const s = now.toISOString().slice(0,10);
-  document.getElementById('todayDate').textContent = s;
-}
-
-/* ===== 每日速览（2026-09-01 起：摸鱼日报（2026-09-02 由 60s 新闻改）；台风/预警/天气/一言已移除） ===== */
-async function loadDailyLine(){
-  const wrap = document.getElementById('dailyWrap');
-  const lines = [];
-  // 摸鱼日报（2026-09-02 晚起：由 60s 新闻改为摸鱼日报；多实例轮询保留）
-  const MOYU_URLS = [
-    'https://60s.viki.moe/v2/moyu',
-    'https://60s.crystelf.top/v2/moyu',
-    'https://60s.7se.cn/v2/moyu',
-    'https://60s.superjeason.qzz.io/v2/moyu'
-  ];
-  const fetchMoyu = async () => {
-    for(const url of MOYU_URLS){
-      try{
-        const r = await fetch(url, {cache:'no-store'});
-        if(!r.ok) continue;
-        const d = await r.json();
-        if(d && d.code === 200 && d.data) return d.data;
-      }catch(e){ continue; }
-    }
-    return null;
-  };
-  const moyu = await fetchMoyu();
-  if(moyu){
-    const d = moyu.date || {};
-    const today = moyu.today || {};
-    const progress = moyu.progress || {};
-    const nextHoliday = moyu.nextHoliday;
-    const nextWeekend = moyu.nextWeekend;
-    // ⚠️ 数据源会把「普通周末」也报成 currentHoliday（实测 2026-10-17 周六：
-    //    currentHoliday={name:"Saturday",totalDays:2}）。所以不能只看字段有没有值，
-    //    必须用 isRealHoliday 把英文星期名滤掉，否则每个周末都要显示「假期中 · Saturday」。
-    const WEEKDAY_EN = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/i;
-    const isRealHoliday = n => !!n && !WEEKDAY_EN.test(String(n).trim());
-    const curHoliday = isRealHoliday(moyu.currentHoliday && moyu.currentHoliday.name)
-      ? moyu.currentHoliday : null;
-    const bar = (p) => '<div class="moyu-bar"><i style="width:' + Math.max(0, Math.min(100, p||0)) + '%"></i></div>';
-    // 今日状态：法定假日 > 调休上班 > 周末 > 工作日
-    // ⚠️ 顺序不能倒：法定假日常正好落在周六周日（2026-10-03 国庆第 3 天就是周六），
-    //    原先的“周末优先”会把国庆显示成绿色的「周末」。
-    // ⚠️ holidayName 可能是数据源给的英文星期名（实测 2026-10-17 周六 = "Saturday"），
-    //    必须先排除，否则周末会被误判成假日。
-    const isWeekendNow = !!today.isWeekend;
-    const holidayName = String(today.holidayName || '').trim();
-    const isHolidayNow = !!today.isHoliday && isRealHoliday(holidayName);
-    const isMakeupWork = !isHolidayNow && isWeekendNow && today.isWorkday === true; // 调休上班日
-    const todayCls = isHolidayNow ? 'holiday' : (isMakeupWork ? 'makeup' : (isWeekendNow ? 'weekend' : 'work'));
-    const todayTxt = isHolidayNow ? holidayName : (isMakeupWork ? '调休上班' : (isWeekendNow ? '周末' : '工作日'));
-    const lun = d.lunar || {};
-    const lunarTxt = lun.monthCN + lun.dayCN + (lun.isLeapMonth ? '（闰）' : '');
-    let card = '<div class="news-card">';
-    // 头部：标题「摸鱼日报」+ 查看全部（日期左边）+ 日期（最右）
-    card += '<div class="news-card-head"><span class="ic">🐟</span><b>摸鱼日报</b>'
-      + '<a class="dl-more" href="https://60s-web.hellohopo.dpdns.org" target="_blank" rel="noopener">查看全部</a>'
-      + '<small class="dl-date">' + (d.gregorian || '') + ' 周' + String(d.weekday||'').replace('星期','') + '</small></div>';
-    // 农历（丙午年 · 马）+ 节气/农历节日小标签 + 今日状态
-    const chips = [];
-    if(today.solarTerm) chips.push('<span class="moyu-chip term">' + esc(today.solarTerm) + '</span>');
-    if(Array.isArray(today.lunarFestivals)) today.lunarFestivals.forEach(function(f){
-      if(f) chips.push('<span class="moyu-chip">' + esc(f) + '</span>');
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener('click', function(){
+      var m = this.dataset.mode;
+      apply(m);
+      try { localStorage.setItem(KEY, m); } catch (e) {}
     });
-    card += '<div class="moyu-row" style="flex-wrap:wrap"><span class="mk">农历</span><span>' + esc(lunarTxt) + ' · ' + esc(String(lun.yearGanZhi||'')) + '年 · ' + esc(String(lun.zodiac||'')) + '</span>'
-      + (chips.length ? chips.join('') : '')
-      + '<span class="moyu-today ' + todayCls + '">' + todayTxt + '</span></div>';
-    // 进度：周/月/年
-    if(progress.week) card += '<div class="moyu-row"><span class="mk">本周</span><div class="moyu-progress">' + bar(progress.week.percentage) + '<span class="moyu-pct">' + (progress.week.passed||0) + '/' + (progress.week.total||0) + '天</span></div></div>';
-    if(progress.month) card += '<div class="moyu-row"><span class="mk">本月</span><div class="moyu-progress">' + bar(progress.month.percentage) + '<span class="moyu-pct">' + (progress.month.passed||0) + '/' + (progress.month.total||0) + '天</span></div></div>';
-    if(progress.year) card += '<div class="moyu-row"><span class="mk">今年</span><div class="moyu-progress">' + bar(progress.year.percentage) + '<span class="moyu-pct">' + (progress.year.passed||0) + '/' + (progress.year.total||0) + '天</span></div></div>';
-    // 倒计时
-    // ⚠️ 假期期间绝不能信 nextHoliday：实测 2026-10-01 它报「国庆节 10-02」、
-    //    10-02~10-03 报「国庆节 10-05」，于是页面出现「距国庆节 2天」这种笑话。
-    //    假期中一律以 currentHoliday 为准；非假期 nextHoliday 才可靠（9/28、9/30 实测正确）。
-    const hd = [];
-    if(curHoliday){
-      const total = curHoliday.totalDays, day = curHoliday.dayOfHoliday;
-      let hs = '假期中 · <strong>' + esc(curHoliday.name) + '</strong>';
-      if(day != null && total != null) hs += ' 第' + day + '/' + total + '天';
-      const left = (day != null && total != null) ? total - day : curHoliday.daysRemaining;
-      if(left != null && left > 0) hs += '（还剩' + left + '天）';
-      hd.push(hs);
-    }else if(nextHoliday && nextHoliday.name
-             && (nextHoliday.until == null || nextHoliday.until > 0)
-             && nextHoliday.name !== holidayName){
-      // 双保险：until>0 挡「已经开始了却还报倒计时」；name 相同挡「今天就是该节日」
-      hd.push('距<strong>' + esc(nextHoliday.name) + '</strong> ' + (nextHoliday.until!=null ? nextHoliday.until+'天' : '') + (nextHoliday.date ? '（'+nextHoliday.date+'）' : ''));
+  }
+  apply(window.__navTheme || 'auto');
+
+  /* ── 60s：实例链（文档 §4.3 的四实例中，7se.cn 实测 /v2/moyu 返回 PNG，排除） ── */
+  var HOSTS = ['https://60s.viki.moe', 'https://60s.crystelf.top', 'https://60s.superjeason.qzz.io'];
+  var CITY = '广州';
+  var EN_DOW = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/i;
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  var DOW = ['周日','周一','周二','周三','周四','周五','周六'];
+
+  var dateLine = document.getElementById('dateLine');
+  var now = new Date();
+  dateLine.textContent = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' +
+                         pad(now.getDate()) + ' ' + DOW[now.getDay()];
+
+  function api(path){
+    var i = 0;
+    function next(){
+      if (i >= HOSTS.length) return Promise.reject(new Error('all hosts failed'));
+      var host = HOSTS[i++];
+      var ctl = new AbortController();
+      var to = setTimeout(function(){ ctl.abort(); }, 6000);
+      return fetch(host + path, {signal: ctl.signal, mode: 'cors'})
+        .then(function(r){ clearTimeout(to); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function(j){ if (!j || j.code !== 200) throw new Error('bad payload'); return j.data; })
+        .catch(function(){ clearTimeout(to); return next(); });
     }
-    if(!isWeekendNow && !curHoliday && nextWeekend && nextWeekend.daysUntil != null) hd.push('距周末 ' + nextWeekend.daysUntil + '天');
-    if(hd.length) card += '<div class="moyu-row"><span class="mk">倒计时</span><span>' + hd.join(' · ') + '</span></div>';
-    // 摸鱼语录
-    if(moyu.moyuQuote) card += '<div class="moyu-quote">💬 ' + esc(moyu.moyuQuote) + '</div>';
-    card += '</div>';
-    lines.push(card);
+    return next();
   }
-  wrap.innerHTML = lines.length ? lines.join('') :
-    '<div class="daily-line">⏳ 每日速览暂无数据（接口暂不可用，稍后刷新）</div>';
-}
-function renderVIX(p, chg){
-  document.getElementById('vixNum').textContent = p.toFixed(2);
-  const chgEl = document.getElementById('vixChg');
-  if(chg != null){
-    chgEl.textContent = (chg>0?'+':'') + chg.toFixed(2) + '%';
-    chgEl.className = 'vix-chg ' + (chg>0?'up':'down');
-  }
-  const tag = document.getElementById('vixTag');
-  let tText, tBg, tLeft;
-  if(p >= 40){ tText='极度恐慌'; tBg='var(--up)'; tLeft=92; }
-  else if(p >= 30){ tText='恐慌'; tBg='#d85a30'; tLeft=75; }
-  else if(p >= 25){ tText='偏恐慌'; tBg='#e6a23c'; tLeft=62; }
-  else if(p >= 20){ tText='偏高'; tBg='#e6a23c'; tLeft=50; }
-  else if(p >= 15){ tText='正常'; tBg='var(--neutral)'; tLeft=38; }
-  else if(p >= 12){ tText='偏低'; tBg='#3aa0ff'; tLeft=25; }
-  else { tText='极低贪婪'; tBg='var(--down)'; tLeft=8; }
-  tag.textContent = tText; tag.style.background = tBg;
-  const marker = document.getElementById('vixBar').querySelector('i');
-  marker.style.left = 'calc(' + tLeft + '% - 1.5px)';
-  document.getElementById('vixHint').textContent = 'VIX ' + p.toFixed(2) + ' · ' + tText + '　|　VIX ≥30 恐慌 · ≥40 极度恐慌';
-}
-setDate();
-loadMarketLive();
-loadQG();
-loadLede();
-loadDailyLine();
+
+  /* 天气 */
+  api('/v2/weather/realtime?query=' + encodeURIComponent(CITY))
+    .then(function(d){
+      var w = d.weather || {}, a = d.air_quality || {};
+      if (w.temperature == null) throw new Error('no temp');
+      var h = '<span class="lab">天气</span><span class="t">' + w.temperature + '°</span><span>' +
+              (w.condition || '') + '</span>';
+      if (a.aqi != null) h += '<span class="aq">AQI ' + a.aqi + ' ' + (a.quality || '') + '</span>';
+      document.getElementById('wx').innerHTML = h;
+    })
+    .catch(function(){
+      document.getElementById('wx').innerHTML = '<span class="lab">天气</span><span class="dim">暂不可得</span>';
+    });
+
+  /* 今日状态（照交接文档 §4.3.1 的四条坑） */
+  api('/v2/moyu')
+    .then(function(d){
+      var dt = d.date || {}, td = d.today || {}, cd = d.countdown || {};
+      if (dt.gregorian) {
+        var lunar = dt.lunar ? '农历' + dt.lunar.monthCN + dt.lunar.dayCN : '';
+        dateLine.textContent = dt.gregorian + ' ' + (dt.weekday || '') + (lunar ? ' · ' + lunar : '');
+      }
+
+      var hn = td.holidayName || '';
+      var realHoliday = td.isHoliday && hn && !EN_DOW.test(hn);
+      var stEl = document.getElementById('st');
+      var cdEl = document.getElementById('cd');
+      var text = '', cls = '', cdText = '';
+
+      if (realHoliday) {
+        var ch = d.currentHoliday;
+        cls = 'holiday';
+        if (ch && ch.name && !EN_DOW.test(ch.name)) {
+          var total = ch.totalDays, idx = ch.dayOfHoliday;
+          var left = (total != null && idx != null) ? (total - idx) : null;
+          text = '假期中 · ' + ch.name + ' 第' + idx + '/' + total + '天';
+          if (left > 0) cdText = '还剩 ' + left + ' 天';
+          else if (left === 0) cdText = '最后一天';
+        } else {
+          text = '假期中 · ' + hn;
+        }
+      } else if (td.isWeekend && td.isWorkday === true) {
+        cls = 'makeup'; text = '调休上班';
+      } else if (td.isWeekend) {
+        cls = 'weekend'; text = '周末';
+      } else {
+        text = '工作日';
+        if (cd.toWeekEnd != null && cd.toWeekEnd > 0) cdText = '距周末 ' + cd.toWeekEnd + ' 天';
+        else if (cd.toWeekEnd === 0) cdText = '今天就是周末';
+      }
+
+      stEl.textContent = text;
+      stEl.className = 'st' + (cls ? ' ' + cls : '');
+      cdEl.textContent = cdText;
+
+      if (d.moyuQuote) {
+        var q = document.getElementById('quote');
+        q.textContent = d.moyuQuote;
+        q.title = d.moyuQuote;
+        document.getElementById('quoteSeg').hidden = false;
+      }
+    })
+    .catch(function(){
+      document.getElementById('st').textContent = '状态暂不可得';
+    });
+})();
 </script>
 </body>
 </html>
