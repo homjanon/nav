@@ -74,13 +74,13 @@ body{background:var(--bg);color:var(--ink);
 
 /* 页头 */
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;
-  padding:22px 0 12px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+  padding:20px 0 12px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
 h1{font-size:22px;font-weight:700;letter-spacing:-.4px}
 h1 em{font-style:normal;color:var(--teal)}
 .hmeta{font-size:12.5px;color:var(--ink-3);text-align:right;line-height:1.6}
 .hmeta b{color:var(--ink);font-weight:600}
 
-/* 环境条：天气 + 今日状态 + 摸鱼语录（均来自 60s） */
+/* 环境条：天气 + 趣味三选一（一言/段子/冷笑话，均来自 60s） */
 .ambient{display:flex;align-items:center;border-bottom:1px solid var(--line);
   font-size:13px;color:var(--ink-2);min-height:38px;flex-wrap:wrap}
 .seg{display:flex;align-items:center;gap:8px;padding:8px 0}
@@ -88,14 +88,18 @@ h1 em{font-style:normal;color:var(--teal)}
 .seg .lab{font-size:12px;color:var(--ink-3)}
 .wx .t{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.3px}
 .wx .aq{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 5px}
-.st{font-weight:600;color:var(--ink)}
-.st.holiday{color:var(--teal)}
-.st.makeup{color:var(--amber)}
-.st.weekend{color:var(--ink-2)}
-.cd{color:var(--ink-3);font-size:12.5px}
 .dim{color:var(--ink-3)}
-.quote{color:var(--ink-3);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;flex:1;min-width:0}
+/* 趣味条：整条是一个按钮，点一下在 一言 / 段子 / 冷笑话 之间切 */
+.seg.fun{font:inherit;background:none;border:0;cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:var(--ink-2);
+  padding:8px 0;margin:0}
+.seg.fun:hover .ftxt{color:var(--ink)}
+.seg.fun:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
+.ftag{flex:none;font-size:12px;color:var(--teal);border:1px solid currentColor;
+  border-radius:3px;padding:0 6px;line-height:1.55}
+.ftxt{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fmore{flex:none;font-size:13px;color:var(--ink-3);opacity:.55}
+.seg.fun:hover .fmore{opacity:1;color:var(--teal)}
 
 /* 关系图 */
 .flowwrap{background:var(--card);border:1px solid var(--line);border-radius:10px;
@@ -113,7 +117,7 @@ h1 em{font-style:normal;color:var(--teal)}
 .idxhead span{font-size:12px;color:var(--ink-3)}
 .index{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;flex:1;align-content:start}
 .row{display:grid;grid-template-columns:24px 1fr auto;align-items:baseline;
-  gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);
+  gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);
   text-decoration:none;color:inherit;transition:background .12s}
 .row:hover{background:var(--hover)}
 .row:hover .nm{color:var(--teal)}
@@ -127,10 +131,9 @@ h1 em{font-style:normal;color:var(--teal)}
 
 /* 页脚 */
 footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
-  display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
   font-size:12px;color:var(--ink-3)}
-.fl{display:flex;flex-direction:column;gap:3px}
-.fl b{color:var(--ink-2)}
+.fl{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .fl a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--line-2)}
 .fl a:hover{color:var(--teal)}
 .themeSw{display:flex;align-items:center;gap:2px;flex:none}
@@ -148,11 +151,13 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   .nm{font-size:15px}
   .seg + .seg{padding-left:0;margin-left:0;border-left:0}
   .ambient{flex-direction:column;align-items:flex-start;padding:6px 0;gap:2px}
-  .quote{white-space:normal;overflow:visible;line-height:1.6}
+  .seg.fun{width:100%;flex-direction:row;align-items:baseline;gap:6px}
+  .ftxt{white-space:normal;overflow:visible;line-height:1.65}
+  .fmore{display:none}
   .flowwrap svg{display:none}
   .flowtext{display:block;font-size:13px;color:var(--ink-2);line-height:1.75;padding:8px 0 10px}
   .flowtext b{color:var(--teal)}
-  footer{flex-direction:column;gap:10px}
+  footer{flex-direction:column;gap:8px;align-items:flex-start}
 }
 </style>
 </head>
@@ -169,10 +174,11 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
 
 <div class="ambient">
   <div class="seg wx" id="wx"><span class="lab">天气</span><span class="dim">…</span></div>
-  <div class="seg">
-    <span class="lab">今日</span><span class="st" id="st">—</span><span class="cd" id="cd"></span>
-  </div>
-  <div class="seg" id="quoteSeg" hidden><span class="quote" id="quote"></span></div>
+  <button class="seg fun" id="fun" type="button" title="点一下切换：一言 → 段子 → 冷笑话">
+    <span class="ftag" id="ftag">一言</span>
+    <span class="ftxt" id="ftxt">…</span>
+    <span class="fmore" aria-hidden="true">↻</span>
+  </button>
 </div>
 
 <section class="flowwrap">
@@ -247,7 +253,7 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   </a>
   <a class="row" href="https://xhs-heat.hellohopo.dpdns.org/">
     <span class="i">06</span><span class="nm">热度雷达</span><span class="tg t-amber">热度</span>
-    <span class="ds">小红书上什么资产在被讨论，资金侧 × 社媒侧</span>
+    <span class="ds">网络上什么资产在被讨论，资金侧 × 社媒侧</span>
   </a>
   <a class="row" href="https://market-live.hellohopo.dpdns.org/">
     <span class="i">07</span><span class="nm">市场看板</span><span class="tg t-blue">实时</span>
@@ -277,8 +283,8 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
 
 <footer>
   <div class="fl">
-    <span>数据流：6 个监测站 → <b>晚报</b> 20:00 收口 → 次日 <b>日报</b></span>
-    <span>天气与今日状态来自 60s · <a href="stock.html">秋哥个股页</a></span>
+    <a href="stock.html">秋哥个股页</a>
+    <a href="https://60s-web.hellohopo.dpdns.org/">60s 信息聚合</a>
   </div>
   <div class="themeSw" id="themeSw" role="group" aria-label="主题">
     <span class="lab">主题</span>
@@ -317,10 +323,36 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   }
   apply(window.__navTheme || 'auto');
 
-  /* ── 60s：实例链（文档 §4.3 的四实例中，7se.cn 实测 /v2/moyu 返回 PNG，排除） ── */
-  var HOSTS = ['https://60s.viki.moe', 'https://60s.crystelf.top', 'https://60s.superjeason.qzz.io'];
+  /* ── 60s 实例链（2026-12-07 按官方文档 7306811m0 逐个实测后排序）──
+     通用链 HOSTS：moyu + 一言/段子/冷笑话；天气单独一张 HOSTS_W。
+
+     实测不可用、已排除 6 家：
+       60s.7se.cn         /v2/moyu 返回 PNG，不是 JSON
+       60api.09cdn.xyz    连接被重置 + TLS 证书名不匹配
+       60s.zeabur.app     HTTP 404（实例已下线）
+       cqxx.site          DNS 解析失败
+       60s.tmini.net      DNS 解析失败
+       60s.viki.moe       主域名，对本机 IP 持续 429，只留末位兜底
+
+     mizhoubaobei / zellon / okbaike 三家的天气接口已失效（任何城市名都返回
+     「未找到城市：…」），故只进通用链、不进 HOSTS_W。 */
+  var HOSTS = [
+    'https://60s.crystelf.top',
+    'https://api.cczo.cc/60s',
+    'https://api.elysiayanyu.top',
+    'https://60s.superjeason.qzz.io',
+    'https://60s.mizhoubaobei.top',
+    'https://60s.zellon.top',
+    'https://60s.okbaike.com',
+    'https://60s.viki.moe'
+  ];
+  var HOSTS_W = [
+    'https://60s.crystelf.top',
+    'https://api.cczo.cc/60s',
+    'https://api.elysiayanyu.top',
+    'https://60s.superjeason.qzz.io'
+  ];
   var CITY = '广州';
-  var EN_DOW = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/i;
 
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   var DOW = ['周日','周一','周二','周三','周四','周五','周六'];
@@ -330,11 +362,12 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   dateLine.textContent = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' +
                          pad(now.getDate()) + ' ' + DOW[now.getDay()];
 
-  function api(path){
+  function api(path, hosts){
+    hosts = hosts || HOSTS;
     var i = 0;
     function next(){
-      if (i >= HOSTS.length) return Promise.reject(new Error('all hosts failed'));
-      var host = HOSTS[i++];
+      if (i >= hosts.length) return Promise.reject(new Error('all hosts failed'));
+      var host = hosts[i++];
       var ctl = new AbortController();
       var to = setTimeout(function(){ ctl.abort(); }, 6000);
       return fetch(host + path, {signal: ctl.signal, mode: 'cors'})
@@ -346,7 +379,7 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   }
 
   /* 天气 */
-  api('/v2/weather/realtime?query=' + encodeURIComponent(CITY))
+  api('/v2/weather/realtime?query=' + encodeURIComponent(CITY), HOSTS_W)
     .then(function(d){
       var w = d.weather || {}, a = d.air_quality || {};
       if (w.temperature == null) throw new Error('no temp');
@@ -359,57 +392,50 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
       document.getElementById('wx').innerHTML = '<span class="lab">天气</span><span class="dim">暂不可得</span>';
     });
 
-  /* 今日状态（照交接文档 §4.3.1 的四条坑） */
+  /* 农历：moyu 只用来补农历（今日状态已按 2026-12-07 要求换成趣味三选一） */
   api('/v2/moyu')
     .then(function(d){
-      var dt = d.date || {}, td = d.today || {}, cd = d.countdown || {};
-      if (dt.gregorian) {
-        var lunar = dt.lunar ? '农历' + dt.lunar.monthCN + dt.lunar.dayCN : '';
-        dateLine.textContent = dt.gregorian + ' ' + (dt.weekday || '') + (lunar ? ' · ' + lunar : '');
-      }
-
-      var hn = td.holidayName || '';
-      var realHoliday = td.isHoliday && hn && !EN_DOW.test(hn);
-      var stEl = document.getElementById('st');
-      var cdEl = document.getElementById('cd');
-      var text = '', cls = '', cdText = '';
-
-      if (realHoliday) {
-        var ch = d.currentHoliday;
-        cls = 'holiday';
-        if (ch && ch.name && !EN_DOW.test(ch.name)) {
-          var total = ch.totalDays, idx = ch.dayOfHoliday;
-          var left = (total != null && idx != null) ? (total - idx) : null;
-          text = '假期中 · ' + ch.name + ' 第' + idx + '/' + total + '天';
-          if (left > 0) cdText = '还剩 ' + left + ' 天';
-          else if (left === 0) cdText = '最后一天';
-        } else {
-          text = '假期中 · ' + hn;
-        }
-      } else if (td.isWeekend && td.isWorkday === true) {
-        cls = 'makeup'; text = '调休上班';
-      } else if (td.isWeekend) {
-        cls = 'weekend'; text = '周末';
-      } else {
-        text = '工作日';
-        if (cd.toWeekEnd != null && cd.toWeekEnd > 0) cdText = '距周末 ' + cd.toWeekEnd + ' 天';
-        else if (cd.toWeekEnd === 0) cdText = '今天就是周末';
-      }
-
-      stEl.textContent = text;
-      stEl.className = 'st' + (cls ? ' ' + cls : '');
-      cdEl.textContent = cdText;
-
-      if (d.moyuQuote) {
-        var q = document.getElementById('quote');
-        q.textContent = d.moyuQuote;
-        q.title = d.moyuQuote;
-        document.getElementById('quoteSeg').hidden = false;
-      }
+      var dt = d.date || {};
+      if (!dt.gregorian) throw new Error('no date');
+      var lunar = dt.lunar ? '农历' + dt.lunar.monthCN + dt.lunar.dayCN : '';
+      dateLine.textContent = dt.gregorian + ' ' + (dt.weekday || '') + (lunar ? ' · ' + lunar : '');
     })
-    .catch(function(){
-      document.getElementById('st').textContent = '状态暂不可得';
+    .catch(function(){ /* 取不到就用本地日期，页头不空 */ });
+
+  /* ── 趣味三选一：一言 / 段子 / 冷笑话，点一下换类型并换一条 ── */
+  var FUN = [
+    {tag: '一言',  path: '/v2/hitokoto', pick: function(d){ return d.hitokoto; }},
+    {tag: '段子',  path: '/v2/duanzi',   pick: function(d){ return d.duanzi; }},
+    {tag: '冷笑话', path: '/v2/dad-joke', pick: function(d){ return d.content; }}
+  ];
+  var fi = 0;
+  var seq = 0;                              /* 连点守卫：只认最后一次点击的结果 */
+  var funBtn = document.getElementById('fun');
+  var ftag = document.getElementById('ftag');
+  var ftxt = document.getElementById('ftxt');
+
+  function loadFun(){
+    var t = FUN[fi];
+    var my = ++seq;
+    ftag.textContent = t.tag;
+    ftxt.textContent = '…';
+    ftxt.removeAttribute('title');
+    api(t.path).then(function(d){
+      if (my !== seq) return;               /* 已被后续点击取代，丢弃 */
+      var s = t.pick(d);
+      if (!s) throw new Error('empty');
+      ftxt.textContent = s;
+      ftxt.title = s;
+    }).catch(function(){
+      if (my !== seq) return;
+      ftxt.textContent = '暂时取不到，点一下再试';
     });
+  }
+  funBtn.addEventListener('click', function(){
+    fi = (fi + 1) % FUN.length;
+    loadFun();
+  });
+  loadFun();
 })();
 </script>
 </body>
