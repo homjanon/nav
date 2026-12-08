@@ -81,18 +81,19 @@ h1 em{font-style:normal;color:var(--teal)}
 .hmeta b{color:var(--ink);font-weight:600}
 
 /* 环境条：天气 + 趣味三选一（一言/段子/冷笑话，均来自 60s） */
-.ambient{display:flex;align-items:center;border-bottom:1px solid var(--line);
+.ambient{display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);
   font-size:13px;color:var(--ink-2);min-height:38px;flex-wrap:wrap}
 .seg{display:flex;align-items:center;gap:8px;padding:8px 0}
-.seg + .seg{padding-left:18px;margin-left:18px;border-left:1px solid var(--line)}
+.seg + .seg{padding-left:0;margin-left:0;border-left:0}
 .seg .lab{font-size:12px;color:var(--ink-3)}
 .wx .t{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.3px}
 .wx .aq{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 5px}
 .dim{color:var(--ink-3)}
 /* 趣味条：整条是一个按钮，点一下在 一言 / 段子 / 冷笑话 之间切 */
-.seg.fun{font:inherit;background:none;border:0;cursor:pointer;text-align:left;
-  display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:var(--ink-2);
-  padding:8px 0;margin:0}
+.seg.fun{font:inherit;background:none;border:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:1;
+  color:var(--ink-2);padding:8px 0;margin:0}
 .seg.fun:hover .ftxt{color:var(--ink)}
 .seg.fun:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
 .ftag{flex:none;font-size:12px;color:var(--teal);border:1px solid currentColor;
@@ -150,8 +151,8 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
   .hmeta{text-align:left}
   .nm{font-size:15px}
   .seg + .seg{padding-left:0;margin-left:0;border-left:0}
-  .ambient{flex-direction:column;align-items:flex-start;padding:6px 0;gap:2px}
-  .seg.fun{width:100%;flex-direction:row;align-items:baseline;gap:6px}
+  .ambient{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:6px 0;gap:2px}
+  .seg.fun{width:100%;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px}
   .ftxt{white-space:normal;overflow:visible;line-height:1.65}
   .fmore{display:none}
   .flowwrap svg{display:none}
@@ -167,8 +168,7 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
 <header>
   <h1>老张胡辣汤 <em>工具箱</em></h1>
   <div class="hmeta">
-    <span id="dateLine">—</span><br>
-    <b>12</b> 个站 · <b>5</b> 个每天看 · 晚上由晚报收口
+    <span id="dateLine">—</span>
   </div>
 </header>
 
@@ -184,7 +184,6 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
 <section class="flowwrap">
   <div class="flowhead">
     <h2>站点关系</h2>
-    <span>晚报汇总的是这 6 个；另外 5 个自己看</span>
   </div>
   <svg viewBox="0 0 1080 192" role="img" aria-label="六个监测站汇入晚报，次日形成日报">
     <defs>
@@ -212,17 +211,17 @@ footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-2);
     <g font-family="-apple-system,PingFang SC,sans-serif">
       <rect x="318" y="71" width="194" height="54" rx="6" fill="var(--brand)"/>
       <text x="334" y="93" font-size="16" font-weight="700" fill="var(--brand-ink)">晚报</text>
-      <text x="334" y="111" font-size="12" fill="#b8e0da">每天 20:00 · 收口</text>
+      <text x="334" y="111" font-size="12" fill="#b8e0da">工作日 20:30 · 收口</text>
     </g>
     <g font-family="-apple-system,PingFang SC,sans-serif">
       <rect x="640" y="71" width="190" height="54" rx="6" fill="var(--node)" stroke="var(--node-line)"/>
       <text x="656" y="93" font-size="16" font-weight="700" fill="var(--ink)">日报</text>
-      <text x="656" y="111" font-size="12" fill="var(--ink-3)">次日 07:00 · 开盘前</text>
+      <text x="656" y="111" font-size="12" fill="var(--ink-3)">次日 06:30 · 开盘前</text>
     </g>
     <text x="640" y="152" font-size="12" fill="var(--ink-3)"
           font-family="-apple-system,PingFang SC,sans-serif">净值 / 投资管理 / 快递 OCR / 随笔 不在晚报里</text>
   </svg>
-  <p class="flowtext">6 个监测站（AI 雷达 · 市场看板 · 小旭情绪 · 银行专项 · 豆瓣追踪 · 热度雷达）汇入 <b>晚报</b>，次日形成 <b>日报</b>。<br>净值 / 投资管理 / 快递 OCR / 随笔 不在晚报里。</p>
+  <p class="flowtext">6 个监测站（AI 雷达 · 市场看板 · 小旭情绪 · 银行专项 · 豆瓣追踪 · 热度雷达）汇入 <b>晚报</b>（工作日 20:30），次日 <b>06:30</b> 形成 <b>日报</b>。<br>净值 / 投资管理 / 快递 OCR / 随笔 不在晚报里。</p>
 </section>
 
 <div class="idxhead">
