@@ -247,13 +247,32 @@ function zoneBar(s, livePrice){
 
 function barChart(hist){
   if(!hist || hist.length < 2) return '<div class="note">历史财务数据不足，暂不出图。</div>';
-  const W = 560, H = 190, PL = 34, PR = 30, PT = 12, PB = 26;
+  const W = 560, H = 190, PL = 34, PR = 34, PT = 12, PB = 26;
   const max = Math.max(...hist.map(h => Math.max(h.rev_yi || 0, h.np_yi || 0))) * 1.12 || 1;
   const bw = (W - PL - PR) / hist.length;
+  const plotH = H - PT - PB;
+  /* ===== 净利率独立量程（2026-12-11 修复）=====
+     原实现 `y = PT + (1 - np/rev) * plotH * .9`：把**净利率本身**（0~1 小数）当归一化坐标，
+       ① 没有独立量程，净利率 11.6% 与营收柱子混在一条轴上，语义不通；
+       ② 未处理负值 —— 早年净利率为负时 (1 - 负数) > 1 → 折线画到绘图区下方、溢出卡片
+          （实证：恒力重工 2021-2023 净利率为负，橙线穿出卡片底部）。
+     修法：按数据算 [mMin, mMax]，映射到绘图区，并对 y **上下钳制**（越界也不出框）。 */
+  const _mg = hist.filter(h => h.rev_yi && h.np_yi != null)
+                  .map(h => h.np_yi / h.rev_yi * 100);
+  const mMax = _mg.length ? Math.max(..._mg) : 0;
+  const mMin = _mg.length ? Math.min(..._mg) : 0;
+  /* 上下各留 12% 余量；若全为正则基线取 0（视觉上"净利率从 0 起"更直观） */
+  const mHi = mMax > 0 ? mMax * 1.12 : Math.abs(mMax) * 0.2 + 0.5;
+  const mLo = mMin < 0 ? mMin * 1.12 : 0;
+  const mSpan = (mHi - mLo) || 1;
+  const yOfMargin = m => {
+    const y = PT + (1 - (m - mLo) / mSpan) * plotH;
+    return Math.max(PT, Math.min(H - PB, y));      // 钳制：极端值也不溢出
+  };
   let bars = '', line = '', labels = '';
   hist.forEach((h, i) => {
     const cx = PL + bw * i + bw / 2;
-    const rh = (h.rev_yi || 0) / max * (H - PT - PB), nh = (h.np_yi || 0) / max * (H - PT - PB);
+    const rh = (h.rev_yi || 0) / max * plotH, nh = (h.np_yi || 0) / max * plotH;
     const fill = h.interim ? '#c7d6f0' : '#1f3a5f';
     const yr = esc(h.y) + (h.interim ? '（中期）' : '');
     bars += `<rect x="${cx - bw * .30}" y="${H - PB - rh}" width="${bw * .26}" height="${Math.max(0, rh)}" fill="${fill}" rx="2"
@@ -263,24 +282,28 @@ function barChart(hist){
     labels += `<text x="${cx}" y="${H - 8}" font-size="10" fill="#8a9099" text-anchor="middle">${esc(h.y)}</text>`;
     if(h.rev_yi && h.np_yi != null){
       const nm = (h.np_yi / h.rev_yi * 100);
-      const y = PT + (1 - (h.np_yi / h.rev_yi)) * (H - PT - PB) * .9;
+      const y = yOfMargin(nm);
       line += `<circle cx="${cx}" cy="${y}" r="4" fill="#f59e0b"
           data-tip="${yr} · 净利率 <b>${fmt(nm)}%</b>"></circle>`;
     }
   });
   let path = '';
   const pts = hist.map((h, i) => (h.rev_yi && h.np_yi != null)
-    ? [PL + bw * i + bw / 2, PT + (1 - (h.np_yi / h.rev_yi)) * (H - PT - PB) * .9] : null).filter(Boolean);
+    ? [PL + bw * i + bw / 2, yOfMargin(h.np_yi / h.rev_yi * 100)] : null).filter(Boolean);
   if(pts.length > 1) path = `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.6"></polyline>`;
+  /* 右侧净利率刻度（与左轴营收区分） */
+  const mAxis = `<text x="${W - PR + 4}" y="${PT + 4}" font-size="9" fill="#f59e0b" text-anchor="start">${fmt(mHi, 0)}%</text>`
+    + (mLo < 0 ? `<text x="${W - PR + 4}" y="${H - PB}" font-size="9" fill="#f59e0b" text-anchor="start">${fmt(mLo, 0)}%</text>`
+                : `<text x="${W - PR + 4}" y="${H - PB}" font-size="9" fill="#f59e0b" text-anchor="start">0%</text>`);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="营收与净利润">
       <line x1="${PL}" y1="${H - PB}" x2="${W - PR}" y2="${H - PB}" stroke="#eceef1"></line>
       <text x="${PL - 5}" y="${H - PB}" font-size="9" fill="#8a9099" text-anchor="end">0</text>
       <text x="${PL - 5}" y="${PT + 4}" font-size="9" fill="#8a9099" text-anchor="end">${fmt(max / 1.12, 0)}</text>
-      ${bars}${path}${line}${labels}</svg>
+      ${mAxis}${bars}${path}${line}${labels}</svg>
     <div class="bar-legend">
       <span><i class="sw" style="background:#1f3a5f"></i>营业总收入(亿)</span>
       <span><i class="sw" style="background:#9db6d8"></i>归母净利润(亿)</span>
-      <span><i class="sw" style="background:#f59e0b"></i>净利率</span>
+      <span><i class="sw" style="background:#f59e0b"></i>净利率（右轴）</span>
       <span style="color:#8a9099">浅色柱 = 中期报告期</span></div>`;
 }
 
